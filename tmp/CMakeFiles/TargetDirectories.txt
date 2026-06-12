@@ -1,0 +1,8 @@
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/database.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard-build.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard-configure.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard-executes.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard-database.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/edit_cache.dir
+C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/rebuild_cache.dir

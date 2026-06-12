@@ -1,0 +1,40 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard-executes"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/CMakeFiles/Temperaturmessung.Debug+ITSboard-executes.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-executes.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-build.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-configure.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-patch.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-update.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-download.rule"
+		},
+		{
+			"file" : "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-mkdir.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"Temperaturmessung.Debug+ITSboard"
+		],
+		"name" : "Temperaturmessung.Debug+ITSboard-executes"
+	}
+}

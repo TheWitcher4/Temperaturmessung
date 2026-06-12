@@ -1,0 +1,22 @@
+build-idx:
+  generated-by: csolution version 2.13.0+p3-g40b6564e
+  cdefault: ${CMSIS_COMPILER_ROOT}/cdefault.yml
+  csolution: Temperaturmessung.csolution.yml
+  cbuild-run: out/Temperaturmessung+ITSboard.cbuild-run.yml
+  tmpdir: tmp
+  cprojects:
+    - cproject: Temperaturmessung.cproject.yml
+  cbuilds:
+    - cbuild: out/Temperaturmessung/ITSboard/Debug/Temperaturmessung.Debug+ITSboard.cbuild.yml
+      project: Temperaturmessung
+      configuration: .Debug+ITSboard
+      messages:
+        warnings:
+          - file 'C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/.cmsis/Temperaturmessung+ITSboard.dbgconf' not found; use --update-rte
+        info:
+          - Temperaturmessung.cbuild-pack.yml - file is already up-to-date
+          - Temperaturmessung+ITSboard.cbuild-run.yml - file is already up-to-date
+          - Temperaturmessung.Debug+ITSboard.cbuild.yml - file is already up-to-date
+      packs-unused:
+        - pack: ARM::CMSIS-DSP@1.17.0
+        - pack: ARM::CMSIS-NN@7.0.0

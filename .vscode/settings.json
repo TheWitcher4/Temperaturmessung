@@ -1,0 +1,7 @@
+{
+    "debug.hideSlowPreLaunchWarning": true,
+    "debug.showInStatusBar": "never",
+    "clangd.arguments": [
+        "--compile-commands-dir=c:\\VSCode\\ITS-BRD-VSC\\Programs\\Temperaturmessung\\out\\Temperaturmessung\\ITSboard\\Debug"
+    ]
+}
