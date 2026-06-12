@@ -1,0 +1,31 @@
+PD1 ist meine "starke Stromversorgung"
+PD0 muss flexibel sein, weil hier zwischen zwei Modi hin und her geschaltet wird.
+	Einmal in den Open-Drain und einmal in den Eingangs Modus. 
+	Open Drain = Ausgang (um den Bus auf Masse zu ziehen)
+	Der Modus "Eingang" wird verwednet um die Bits von den Sensoren zu lesen
+	
+Aufbau Idee
+
+onewire.c:
+
+
+onewire.h:
+
+
+
+Funktionen, welche benötigt werden:
+
+void delay_us(uint8_t us);
+
+uint8_t onewire_reset(void);
+
+void onewire_write_bit(uint8_t bit);
+
+uint8_t onewire_read_bit(void);
+
+void onewire_write_byte(uint8_t byte);
+
+uint8_t onewire_read_byte(void);
+
+uint8_t onewire_crc8(uint8_t *data, uint8_t len);
+
