@@ -27,6 +27,7 @@ set(DIRS
 set(OUTPUTS_1
   "${SOLUTION_ROOT}/out/Temperaturmessung/ITSboard/Debug/Temperaturmessung.axf"
   "${SOLUTION_ROOT}/out/Temperaturmessung/ITSboard/Debug/compile_commands.json"
+  "${SOLUTION_ROOT}/out/Temperaturmessung/ITSboard/Debug/compile_macros.h"
 )
 
 set(ARGS

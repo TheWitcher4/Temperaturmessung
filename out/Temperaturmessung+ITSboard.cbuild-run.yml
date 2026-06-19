@@ -1,13 +1,15 @@
 cbuild-run:
-  generated-by: csolution version 2.13.0+p3-g40b6564e
+  generated-by: csolution version 2.14.1+p9-g859cb6c9
   solution: ../Temperaturmessung.csolution.yml
   target-type: ITSboard
   target-set: <default>
   compiler: AC6
   board: STMicroelectronics::NUCLEO-F429ZI:Rev.B
   board-pack: Keil::STM32NUCLEO_BSP@1.8.1
+  board-pack-path: ${CMSIS_PACK_ROOT}/Keil/STM32NUCLEO_BSP/1.8.1
   device: STMicroelectronics::STM32F429ZITx
   device-pack: Keil::STM32F4xx_DFP@2.17.1
+  device-pack-path: ${CMSIS_PACK_ROOT}/Keil/STM32F4xx_DFP/2.17.1
   output:
     - file: Temperaturmessung/ITSboard/Debug/Temperaturmessung.axf
       info: generate by Temperaturmessung.Debug+ITSboard
@@ -19,17 +21,27 @@ cbuild-run:
         access: rx
         start: 0x08000000
         size: 0x00200000
+        default: true
         from-pack: Keil::STM32F4xx_DFP@2.17.1
       - name: IRAM1
         access: rwx
         start: 0x20000000
         size: 0x00030000
+        default: true
         from-pack: Keil::STM32F4xx_DFP@2.17.1
       - name: IRAM2
         access: rwx
         start: 0x10000000
         size: 0x00010000
+        default: false
         from-pack: Keil::STM32F4xx_DFP@2.17.1
+    processors:
+      - core: Cortex-M4
+        revision: r0p1
+        endian: little
+        fpu: sp
+        mpu: present
+        max-clock: 180000000
   system-descriptions:
     - file: ${CMSIS_PACK_ROOT}/Keil/STM32F4xx_DFP/2.17.1/CMSIS/SVD/STM32F429.svd
       type: svd

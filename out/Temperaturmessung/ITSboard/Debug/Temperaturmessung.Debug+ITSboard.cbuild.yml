@@ -1,5 +1,5 @@
 build:
-  generated-by: csolution version 2.13.0+p3-g40b6564e
+  generated-by: csolution version 2.14.1+p9-g859cb6c9
   solution: ../../../../Temperaturmessung.csolution.yml
   project: ../../../../Temperaturmessung.cproject.yml
   context: Temperaturmessung.Debug+ITSboard
@@ -161,6 +161,8 @@ build:
       file: Temperaturmessung.axf
     - type: comp-db
       file: compile_commands.json
+    - type: comp-db
+      file: compile_macros.h
   components:
     - component: ARM::CMSIS:CORE@6.1.0
       condition: ARMv6_7_8-M Device

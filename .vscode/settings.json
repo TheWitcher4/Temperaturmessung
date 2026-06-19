@@ -3,5 +3,9 @@
     "debug.showInStatusBar": "never",
     "clangd.arguments": [
         "--compile-commands-dir=c:\\VSCode\\ITS-BRD-VSC\\Programs\\Temperaturmessung\\out\\Temperaturmessung\\ITSboard\\Debug"
-    ]
+    ],
+    "memory-inspector.addressPadding": "32bit",
+    "memory-inspector.groupings.groupsPerRow": "Autofit",
+    "memory-inspector.groupings.MAUsPerGroup": 4,
+    "memory-inspector.scrollingBehavior": "Auto-Append"
 }

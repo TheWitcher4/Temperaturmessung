@@ -1,7 +1,7 @@
 
 cmake_minimum_required(VERSION 3.15)
 
-set(command "C:/Users/Jendr/.vcpkg/artifacts/2139c4c6/tools.kitware.cmake/3.28.4/bin/cmake.exe;-G;Ninja;-S;C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard;-B;C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/1;-DSOLUTION_ROOT=C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung;-DCMSIS_PACK_ROOT=C:/Users/Jendr/AppData/Local/Arm/Packs;-DCMSIS_COMPILER_ROOT=C:/Users/Jendr/.vscode/extensions/arm.cmsis-csolution-1.66.0-win32-arm64/tools/cmsis-toolbox/etc")
+set(command "C:/Users/Jendr/.vcpkg/artifacts/2139c4c6/tools.kitware.cmake/3.28.4/bin/cmake.exe;-G;Ninja;-S;C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard;-B;C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/1;-DSOLUTION_ROOT=C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung;-DCMSIS_PACK_ROOT=C:/Users/Jendr/AppData/Local/Arm/Packs;-DCMSIS_COMPILER_ROOT=C:/Users/Jendr/.vscode/extensions/arm.cmsis-csolution-1.68.0-win32-arm64/tools/cmsis-toolbox/etc")
 set(log_merged "")
 set(log_output_on_failure "ON")
 set(stdout_log "C:/VSCode/ITS-BRD-VSC/Programs/Temperaturmessung/tmp/Temperaturmessung.Debug+ITSboard/src/Temperaturmessung.Debug+ITSboard-stamp/Temperaturmessung.Debug+ITSboard-configure-out.log")
