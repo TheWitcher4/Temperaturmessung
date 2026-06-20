@@ -15,10 +15,8 @@
 # Rule for linking C executable.
 
 rule C_EXECUTABLE_LINKER__Temperaturmessung.2eDebug.2bITSboard_
-  command = C:\Windows\system32\cmd.exe /C "$PRE_LINK && c:\Users\Jendr\.vcpkg\artifacts\2139c4c6\compilers.arm.armclang\6.24.0\bin\armlink.exe $LINK_FLAGS  --via=$RSP_FILE -o $TARGET_FILE  --list=$TARGET_FILE.map && $POST_BUILD"
+  command = C:\Windows\system32\cmd.exe /C "$PRE_LINK && c:\Users\Jendr\.vcpkg\artifacts\2139c4c6\compilers.arm.armclang\6.24.0\bin\armlink.exe $LINK_FLAGS $LINK_PATH $LINK_LIBRARIES $in -o $TARGET_FILE  --list=$TARGET_FILE.map && $POST_BUILD"
   description = Linking C executable $TARGET_FILE
-  rspfile = $RSP_FILE
-  rspfile_content = $in $LINK_PATH $LINK_LIBRARIES
   restat = $RESTAT
 
 

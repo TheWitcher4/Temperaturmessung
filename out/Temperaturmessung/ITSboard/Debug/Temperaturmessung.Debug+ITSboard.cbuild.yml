@@ -43,7 +43,6 @@ build:
   dbgconf:
     - file: ../../../../.cmsis/Temperaturmessung+ITSboard.dbgconf
       version: 0.0.0
-      status: missing file
   processor:
     endian: little
     fpu: sp
@@ -332,9 +331,15 @@ build:
       files:
         - file: ../../../../../../ITS_BRD_LIB/Inc/lcd.h
           category: header
+        - file: ../../../../Inc/onewire.h
+          category: header
+        - file: ../../../../Inc/main.h
+          category: header
     - group: Program/User/Src
       files:
         - file: ../../../../Src/main.c
+          category: sourceC
+        - file: ../../../../Src/onewire.c
           category: sourceC
   constructed-files:
     - file: ../../../../RTE/_Debug_ITSboard/RTE_Components.h

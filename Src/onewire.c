@@ -1,10 +1,19 @@
+/**
+  ******************************************************************************
+  * @file    main.c
+  * @author  Jendrik Dicks
+  * @brief   
+  ******************************************************************************
+  */
+/* Includes ------------------------------------------------------------------*/
 #include "onewire.h"
 #include "stdbool.h"
-
-#define ONEWIRE_PD0_LOW()         
-#define ONEWIRE_PD0_RELEASE()     
-#define ONEWIRE_PD0_READ()    0
-#define OW_SEARCH_ROM 0xF0  // Der Standard-Befehl für die Suche
+#include "stm32f4xx_hal.h"
+#include "timer.h"
+#include <stdint.h>
+#include <stdio.h>
+#include "LCD_GUI.h"
+#include "lcd.h"
 
 
 /**
@@ -72,7 +81,7 @@ uint8_t onewire_read_bit(void)
     ONEWIRE_PD0_RELEASE();
     
     // Warten, bis der Sensor stabil geantwortet hat (Wert muss vor Ablauf von 15 us gelesen werden) 
-    delay_us(10);
+    delay_us(5);
 
     // Wert einlesen
     if (ONEWIRE_PD0_READ()) 
@@ -81,7 +90,7 @@ uint8_t onewire_read_bit(void)
     }
 
     // Rest des 60 us Zeitschlitzes abwarten 
-    delay_us(48);
+    delay_us(53);
 
     return bit;
 }
@@ -279,4 +288,282 @@ bool onewire_Search(OW_SearchState *state)
     }
 
     return search_result;
+}
+
+/**
+ * @brief Wartet die angegebene Anzahl an Millisekunden (blockierend).
+ * Gibt nichts zurück (void) und springt erst nach Ablauf der Zeit zurück.
+ */
+void delay_ms(uint32_t ms) 
+{
+    uint32_t start = getTimeStamp(); // Startzeitpunkt in Hardware-Ticks merken
+    
+    // Da dein Timer mit 90 MHz läuft, entsprechen 90.000 Ticks genau 1 Millisekunde
+    uint32_t benoetigte_ticks = ms * 90000; 
+    uint32_t time1 = getTimeStamp();
+    // Blockierende Warteschleife: 
+    // Solange die aktuell vergangene Zeit (jetzt - start) kleiner ist als 
+    // die benötigten Ticks, bleibt das Programm in dieser Schleife gefangen.
+    while ((time1 - start) < benoetigte_ticks)
+    {
+        time1 = getTimeStamp();
+    }
+}
+
+/**
+ * @brief Wartet die angegebene Anzahl an Mikrosekunden (blockierend).
+ * Nutzt den 90 MHz Hardware-Timer über getTimeStamp().
+ */
+void delay_us(uint16_t us) 
+{
+    uint32_t start = getTimeStamp(); // Startzeitpunkt in Hardware-Ticks merken
+    
+    // Da der Timer mit 90 MHz läuft, entspricht 1 Mikrosekunde genau 90 Ticks
+    // (90.000.000 Ticks/s / 1.000.000 us/s = 90 Ticks/us)
+    uint32_t benoetigte_ticks = (uint32_t)us * 90; 
+    
+    // Blockierende Warteschleife:
+    // Solange die vergangene Zeit kleiner als die benötigten Ticks ist,
+    // bleibt die CPU in dieser Schleife.
+    while ((getTimeStamp() - start) < benoetigte_ticks)
+    {
+        // Absichtlich leer: Nur warten
+    }
+}
+
+int crc_lesen()
+{
+    char puffer[256];
+
+    uint8_t rom_buffer[8];
+
+    
+    // 2. Reset-Impuls senden und prüfen, ob ein Sensor antwortet
+    if (onewire_reset()) 
+    {
+    // 3. "Read ROM" Befehl (0x33) an den Bus senden
+    onewire_write_byte(OW_READ_ROM);
+    
+    // 4. Das 64-Bit Registration ROM (8 Bytes) bitweise einlesen
+    for (uint8_t i = 0; i < 8; i++) 
+    {
+        rom_buffer[i] = onewire_read_byte();
+    }
+    
+    // 5. CRC-Überprüfung durchführen
+    // Die ersten 7 Bytes (Family-Code + Seriennummer) werden an die CRC-Funktion übergeben.
+    // Das Ergebnis muss exakt mit dem 8. Byte (Index 7) übereinstimmen.
+    uint8_t calculated_crc = onewire_crc8(rom_buffer, 7);
+    
+    if (calculated_crc == rom_buffer[7]) 
+    {
+        // CRC korrekt -> ROM-ID formatiert auf dem Display ausgeben (MSB zuerst)
+        //lcdGotoXY(1, 0);
+        //sprintf(puffer, "Sensor gefunden! ROM-ID: ");
+        //lcdPrintS(puffer);
+        //for (int8_t i = 7; i >= 0; i--) 
+        //{
+        //     lcdPrintInt(rom_buffer[i]);
+        //}
+        //sprintf(puffer, "\n");
+        //lcdPrintS(puffer);
+    } 
+    else 
+    {
+        // CRC fehlerhaft -> Übertragungsfehler melden
+        printf("Fehler: CRC-Prüfsumme ungültig! (Gelesen: 0x%02X, Berechnet: 0x%02X)\n", 
+                rom_buffer[7], calculated_crc);
+    }
+        
+    } 
+    else 
+    {
+        // Falls kein Sensor antwortet (onewire_reset liefert 0), Fehlermeldung ausgeben
+        lcdGotoXY(1, 0);
+        sprintf(puffer, KEINSENSOR);
+        lcdPrintS(puffer);
+    }
+    
+    // Zyklische Wiederholung: Wartezeit vor dem nächsten Durchlauf (z.B. 2 Sekunden)
+    delay_ms(2000);
+
+    //Fehlerfälle noch einbauen und int zurücgeben für die Feherlauswertung
+    return 0;
+}
+    
+
+/**
+ * @brief  Liest die aktuelle Temperatur eines einzelnen angeschlossenen DS18B20-Sensors.
+ * @note   Diese Funktion blockiert für ca. 750 ms während der Messung.
+ * @retval Die Temperatur in Grad Celsius, oder -999.0f falls kein Sensor antwortet.
+ */
+double read_temperature(void) 
+{
+    uint8_t temp_lsb = 0;
+    uint8_t temp_msb = 0;
+    
+    // --- MESSUNG STARTEN ---
+    if (onewire_reset() == 0) 
+    {
+        return -999.0f; // Fehler: Kein Sensor am Bus gefunden
+    }
+    
+    onewire_write_byte(OW_SKIP_ROM);        // Direkt an den einzigen Sensor richten
+    onewire_write_byte(DS18B20_CONVERT_T);   // Dem Sensor sagen: "Messe jetzt!"
+    
+    // Der Sensor benötigt bei der standardmäßigen 12-Bit-Auflösung bis zu 750 ms.
+    // Währenddessen sorgt der Pull-Up an PD1 für eine stabile Stromversorgung.
+    delay_ms(750);
+    
+    // --- MESSWERTE ABHOLEN ---
+    if (onewire_reset() == 0) 
+    {
+        return -999.0f; // Fehler: Sensor hat nach der Messung nicht geantwortet
+    }
+    
+    onewire_write_byte(OW_SKIP_ROM);
+    onewire_write_byte(DS18B20_READ_SCRATCH); // "Gib mir die Daten aus dem Speicher"
+    
+    // Wir lesen die ersten zwei Bytes ein (Byte 0 = LSB, Byte 1 = MSB)
+    temp_lsb = onewire_read_byte();
+    temp_msb = onewire_read_byte();
+    
+    // Der Sensor würde noch 7 weitere Bytes senden, aber uns interessieren nur 
+    // diese beiden. Der nächste Reset-Impuls in der main bricht das Lesen ab.
+    
+    // --- MATHEMATISCHE UMRECHNUNG ---
+    // Verbinde MSB und LSB zu einem vorzeichenbehafteten 16-Bit Integer (Zweierkomplement)
+    int16_t raw_temp = (temp_msb << 8) | temp_lsb;
+    
+    // Jedes Bit entspricht beim DS18B20 genau 0.0625 °C. 
+    // Durch Multiplikation wird das Vorzeichen automatisch korrekt als double berechnet.
+    double temperature = (double)raw_temp * 0.0625;
+    
+    return temperature;
+}
+
+int search_sensor(uint8_t *sensor_count, uint8_t sensor_ids[][8])
+{
+    // =========================================================================
+    // SENSOR-SUCHE (NAMEN ERMITTELN & SPEICHERN)
+    // =========================================================================
+    lcdPrintlnS("Suche Sensoren...");
+
+    // Ein leeres Such-Objekt erstellen. Wenn alles 0 ist, startet die Suche ganz vorne.
+    OW_SearchState search_state = {0};
+
+    // onewire_Search liefert true, solange ein weiteres Gerät gefunden wurde
+    while (onewire_Search(&search_state) && (*sensor_count < MAX_SENSORS)) 
+    {
+        // Zur Sicherheit die CRC-Prüfsumme der gefundenen ID kontrollieren
+        if (onewire_crc8(search_state.ROM_NO, 7) == search_state.ROM_NO[7]) 
+        {
+            // ID in unserem Array abspeichern
+            for (int i = 0; i < 8; i++) 
+            {
+                sensor_ids[*sensor_count][i] = search_state.ROM_NO[i];
+            }
+            (*sensor_count)++;
+        }
+        
+        // Wenn das LastDeviceFlag von der Funktion gesetzt wurde, gibt es keine Slaves mehr
+        if (search_state.LastDeviceFlag) 
+        {
+            break;
+        }
+    }
+    return 0;
+}
+
+int get_temp(uint8_t *sensor_count, uint8_t sensor_ids[][8])
+{
+    // =========================================================================
+    // ZYKLISCHE ABFRAGE DER TEMPERATUREN
+    // =========================================================================
+
+    char lcd_buffer[32];
+
+    // Cursor auf Position Spalte 0, Zeile 0 zurücksetzen
+    lcdGotoXY(0, 0); 
+    lcdPrintlnS("=== 1-Wire-Anzeige ===");
+
+    for(int i = 0; i < 1; i++)
+    {
+        lcdGotoXY(1, 1); 
+        if (sensor_count == 0) 
+        {
+            lcdPrintlnS("Keine Sensoren gefunden!");
+        } 
+        else 
+        {
+            // Alle gespeicherten Sensoren nacheinander durchgehen
+            for (uint8_t s = 0; s < *sensor_count; s++) 
+            {
+                // ---- MESSUNG FÜR DIESEN SENSOR STARTEN ----
+                if (onewire_reset()) 
+                {
+                    onewire_write_byte(OW_MATCH_ROM); // Sensor gezielt ansprechen
+                    for (int i = 0; i < 8; i++) 
+                    {
+                        onewire_write_byte(sensor_ids[s][i]); // Die 8-Byte ID senden
+                    }
+                    onewire_write_byte(DS18B20_CONVERT_T); // Messung starten
+                    
+                    // Da die Sensoren parasitär über den 3.3k Widerstand versorgt werden,
+                    // warten jeweils die 750 ms ab.
+                    delay_ms(750); 
+                    
+                    // ---- MESSWERTE ABHOLEN ----
+                    if (onewire_reset()) 
+                    {
+                        onewire_write_byte(OW_MATCH_ROM);
+                        for (int i = 0; i < 8; i++) 
+                        {
+                            onewire_write_byte(sensor_ids[s][i]);
+                        }
+                        onewire_write_byte(DS18B20_READ_SCRATCH); // Scratchpad auslesen
+                        
+                        uint8_t temp_lsb = onewire_read_byte();
+                        uint8_t temp_msb = onewire_read_byte();
+                        
+                        // ---- RECHNEN & ANZEIGEN ----
+                        int16_t raw_temp = (temp_msb << 8) | temp_lsb;
+                        double temperature = (double)raw_temp * 0.0625;
+                        
+                        /*
+                        if(raw_temp == -1)
+                        {
+                            sprintf(lcd_buffer, "Sensor %d: Stoerung der Sensordaten!", s + 1);
+                            lcdPrintlnS(lcd_buffer);
+                        }
+                        else 
+                        {
+                            // Text für das LCD formatieren (z.S. "Sensor 1: 23.50 C")
+                            sprintf(lcd_buffer, "Sensor %d: %.2f Grad", s + 1, temperature);
+                            lcdPrintlnS(lcd_buffer); // Drucken und automatisch in die nächste Zeile springen
+                        }
+                        */
+                        
+                        // Text für das LCD formatieren (z.S. "Sensor 1: 23.50 C")
+                        sprintf(lcd_buffer, "Sensor %d: %.2f Grad", s + 1, temperature);
+                        lcdPrintlnS(lcd_buffer); // Drucken und automatisch in die nächste Zeile springen
+                    } 
+                    else 
+                    {
+                        sprintf(lcd_buffer, "Sensor %d: Read Error", s + 1);
+                        lcdPrintlnS(lcd_buffer);
+                    }
+                } 
+                else 
+                {
+                    sprintf(lcd_buffer, "Sensor %d: Offline", s + 1);
+                    lcdPrintlnS(lcd_buffer);
+                }
+            }
+        }
+        
+        // Wartezeit am Ende der gesamten Runde bis zum nächsten Durchlauf
+        delay_ms(1000);
+    }
+    GUI_clear(WHITE);
 }
