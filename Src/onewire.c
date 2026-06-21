@@ -22,26 +22,26 @@
  */
 uint8_t onewire_reset(void) 
 {
-    uint8_t presence = 0;
+    uint8_t sensor_vorhanden = 0;
 
     // Bus für mindestens 480 us auf LOW ziehen 
     ONEWIRE_PD0_LOW();
     delay_us(480);
 
-    // Bus freigeben und auf Pull-Up warten (ca. 15-60 us) 
+    // Bus freigeben und auf Pull-Up warten
     ONEWIRE_PD0_RELEASE();
     delay_us(70);
 
     // Sensor muss nun den Bus auf LOW ziehen 
     if (ONEWIRE_PD0_READ() == 0) 
     {
-        presence = 1; 
+        sensor_vorhanden = 1; 
     }
 
-    // Den Rest des 480 us Zeitschlitzes abwarten 
+    // Den Rest der Zeit abwarten
     delay_us(410);
 
-    return presence;
+    return sensor_vorhanden;
 }
 
 /**
@@ -75,7 +75,7 @@ uint8_t onewire_read_bit(void)
 {
     uint8_t bit = 0;
 
-    // Read Slot initiieren: Bus kurz für 1-2 us auf LOW ziehen 
+    // Read Slot initiieren: Bus kurz für 2 us auf LOW ziehen 
     ONEWIRE_PD0_LOW();
     delay_us(2);
     ONEWIRE_PD0_RELEASE();
@@ -157,13 +157,13 @@ uint8_t onewire_crc8(const uint8_t *data, uint8_t len)
 
 bool onewire_Search(OW_SearchState *state) 
 {
-    uint8_t id_bit_number = 1;
-    uint8_t last_zero = 0;
-    uint8_t rom_byte_number = 0;
-    bool id_bit, cmp_id_bit;
-    bool search_direction;
-    uint8_t rom_byte_mask = 1;
-    bool search_result = false;
+    uint8_t id_bit_number = 1;          // Zählt das aktuell bearbeitete Bit von 1 bis 64
+    uint8_t last_zero = 0;              // Merkt sich die letzte Bitposition, welche 0 war
+    uint8_t rom_byte_number = 0;        // Index des aktuellen Bytes im ROM-Array (0 bis 7)
+    bool id_bit, cmp_id_bit;            // Die beiden vom Bus gelesenen Bits
+    bool search_direction;              // Die Richtung (0 oder 1), die der Master für den Baum wählt
+    uint8_t rom_byte_mask = 1;          // Bitmaske, um das Bit im aktuellen Byte zu setzen (startet bei 1, schiebt sich nach links)
+    bool search_result = false;         // Rückgabewert: true = Sensor gefunden, false = kein (weiterer) Sensor da
 
     // Wenn beim letzten Mal bereits das letzte Gerät gefunden wurde, Suche zurücksetzen
     if (state->LastDeviceFlag) 
@@ -292,13 +292,13 @@ bool onewire_Search(OW_SearchState *state)
 
 /**
  * @brief Wartet die angegebene Anzahl an Millisekunden (blockierend).
- * Gibt nichts zurück (void) und springt erst nach Ablauf der Zeit zurück.
+ * Gibt nichts zurück und springt erst nach Ablauf der Zeit zurück.
  */
 void delay_ms(uint32_t ms) 
 {
     uint32_t start = getTimeStamp(); // Startzeitpunkt in Hardware-Ticks merken
     
-    // Da dein Timer mit 90 MHz läuft, entsprechen 90.000 Ticks genau 1 Millisekunde
+    // Da der Timer mit 90 MHz läuft, entsprechen 90.000 Ticks genau 1 Millisekunde
     uint32_t benoetigte_ticks = ms * 90000; 
     uint32_t time1 = getTimeStamp();
     // Blockierende Warteschleife: 
@@ -338,19 +338,19 @@ int crc_lesen()
     uint8_t rom_buffer[8];
 
     
-    // 2. Reset-Impuls senden und prüfen, ob ein Sensor antwortet
+    // Reset-Impuls senden und prüfen, ob ein Sensor antwortet
     if (onewire_reset()) 
     {
-    // 3. "Read ROM" Befehl (0x33) an den Bus senden
+    // "Read ROM" Befehl (0x33) an den Bus senden
     onewire_write_byte(OW_READ_ROM);
     
-    // 4. Das 64-Bit Registration ROM (8 Bytes) bitweise einlesen
+    // Das 64-Bit Registration ROM (8 Bytes) bitweise einlesen
     for (uint8_t i = 0; i < 8; i++) 
     {
         rom_buffer[i] = onewire_read_byte();
     }
     
-    // 5. CRC-Überprüfung durchführen
+    // CRC-Überprüfung durchführen
     // Die ersten 7 Bytes (Family-Code + Seriennummer) werden an die CRC-Funktion übergeben.
     // Das Ergebnis muss exakt mit dem 8. Byte (Index 7) übereinstimmen.
     uint8_t calculated_crc = onewire_crc8(rom_buffer, 7);
@@ -371,8 +371,11 @@ int crc_lesen()
     else 
     {
         // CRC fehlerhaft -> Übertragungsfehler melden
-        printf("Fehler: CRC-Prüfsumme ungültig! (Gelesen: 0x%02X, Berechnet: 0x%02X)\n", 
+        lcdGotoXY(1, 0);
+        sprintf(puffer, "Fehler: CRC-Prüfsumme ungültig! (Gelesen: 0x%02X, Berechnet: 0x%02X)\n", 
                 rom_buffer[7], calculated_crc);
+        lcdPrintS(puffer);
+        
     }
         
     } 
@@ -384,7 +387,7 @@ int crc_lesen()
         lcdPrintS(puffer);
     }
     
-    // Zyklische Wiederholung: Wartezeit vor dem nächsten Durchlauf (z.B. 2 Sekunden)
+    // Zyklische Wiederholung: Wartezeit vor dem nächsten Durchlauf
     delay_ms(2000);
 
     //Fehlerfälle noch einbauen und int zurücgeben für die Feherlauswertung
@@ -395,7 +398,8 @@ int crc_lesen()
 /**
  * @brief  Liest die aktuelle Temperatur eines einzelnen angeschlossenen DS18B20-Sensors.
  * @note   Diese Funktion blockiert für ca. 750 ms während der Messung.
- * @retval Die Temperatur in Grad Celsius, oder -999.0f falls kein Sensor antwortet.
+ * @retval Die Temperatur in Grad Celsius.
+ * Nicht mehr in Verwendung!!!
  */
 double read_temperature(void) 
 {
@@ -405,20 +409,19 @@ double read_temperature(void)
     // --- MESSUNG STARTEN ---
     if (onewire_reset() == 0) 
     {
-        return -999.0f; // Fehler: Kein Sensor am Bus gefunden
+        return -999.0; // Fehler: Kein Sensor am Bus gefunden
     }
     
     onewire_write_byte(OW_SKIP_ROM);        // Direkt an den einzigen Sensor richten
-    onewire_write_byte(DS18B20_CONVERT_T);   // Dem Sensor sagen: "Messe jetzt!"
+    onewire_write_byte(DS18B20_CONVERT_T);   // Dem Sensoren sagen: "Messe jetzt!"
     
     // Der Sensor benötigt bei der standardmäßigen 12-Bit-Auflösung bis zu 750 ms.
-    // Währenddessen sorgt der Pull-Up an PD1 für eine stabile Stromversorgung.
     delay_ms(750);
     
     // --- MESSWERTE ABHOLEN ---
     if (onewire_reset() == 0) 
     {
-        return -999.0f; // Fehler: Sensor hat nach der Messung nicht geantwortet
+        return -999.0; // Fehler: Sensor hat nach der Messung nicht geantwortet
     }
     
     onewire_write_byte(OW_SKIP_ROM);
@@ -458,7 +461,7 @@ int search_sensor(uint8_t *sensor_count, uint8_t sensor_ids[][8])
         // Zur Sicherheit die CRC-Prüfsumme der gefundenen ID kontrollieren
         if (onewire_crc8(search_state.ROM_NO, 7) == search_state.ROM_NO[7]) 
         {
-            // ID in unserem Array abspeichern
+            // ID im Array abspeichern
             for (int i = 0; i < 8; i++) 
             {
                 sensor_ids[*sensor_count][i] = search_state.ROM_NO[i];
@@ -538,13 +541,13 @@ int get_temp(uint8_t *sensor_count, uint8_t sensor_ids[][8])
                         }
                         else 
                         {
-                            // Text für das LCD formatieren (z.S. "Sensor 1: 23.50 C")
+                            // Text für das LCD formatieren 
                             sprintf(lcd_buffer, "Sensor %d: %.2f Grad", s + 1, temperature);
                             lcdPrintlnS(lcd_buffer); // Drucken und automatisch in die nächste Zeile springen
                         }
                         */
                         
-                        // Text für das LCD formatieren (z.S. "Sensor 1: 23.50 C")
+                        // Text für das LCD formatieren 
                         sprintf(lcd_buffer, "Sensor %d: %.2f Grad", s + 1, temperature);
                         lcdPrintlnS(lcd_buffer); // Drucken und automatisch in die nächste Zeile springen
                     } 
