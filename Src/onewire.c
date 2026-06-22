@@ -485,6 +485,7 @@ int get_temp(uint8_t *sensor_count, uint8_t sensor_ids[][8])
     // =========================================================================
 
     char lcd_buffer[32];
+    double durchschnitt;
 
     // Cursor auf Position Spalte 0, Zeile 0 zurücksetzen
     lcdGotoXY(0, 0); 
@@ -533,6 +534,9 @@ int get_temp(uint8_t *sensor_count, uint8_t sensor_ids[][8])
                         int16_t raw_temp = (temp_msb << 8) | temp_lsb;
                         double temperature = (double)raw_temp * 0.0625;
                         
+                        // Durschnitt berechnen
+                        durchschnitt += temperature;
+                        
                         /*
                         if(raw_temp == -1)
                         {
@@ -568,5 +572,8 @@ int get_temp(uint8_t *sensor_count, uint8_t sensor_ids[][8])
         // Wartezeit am Ende der gesamten Runde bis zum nächsten Durchlauf
         delay_ms(1000);
     }
+    sprintf(lcd_buffer, "Durchschnitt: %.2f", (durchschnitt / *sensor_count));
+    lcdPrintlnS(lcd_buffer);
+    delay_ms(2000);
     GUI_clear(WHITE);
 }
